@@ -20,6 +20,16 @@
     --chip: rgba(200,198,192,0.28);
     --chip-border: rgba(255,255,255,0.5);
 
+    /* ★ 버튼(TTTTAAAANNNN / 이메일 / INDEX / ✕) 모서리 둥글기. 숫자만 바꾸면 전부 같이 바뀝니다.
+       0이면 완전한 사각형, 숫자를 올릴수록 둥글어집니다. */
+    --btn-radius: 999px; /* 999px = 양 끝이 완전히 둥근 알약 모양 */
+
+    /* ★ 페이지 외곽 여백 (버튼/캡션이 화면 가장자리에서 떨어진 거리).
+       --edge: 위/좌/우,  --edge-bottom: 우측 하단 캡션의 아래 여백.
+       모바일 값은 아래 @media (max-width: 640px) 안에서 따로 정합니다. */
+    --edge: 18px;
+    --edge-bottom: 14px;
+
     /* ★ 우측 하단 캡션이 줄바꿈되는 최대 폭. 이 숫자만 바꾸면 됩니다 (px 단위).
        숫자를 늘리면 한 줄에 더 많은 글자가 들어가고(줄바꿈이 늦게 됨),
        줄이면 더 일찍 줄바꿈됩니다. */
@@ -53,8 +63,8 @@
     --rotate-hint-fade: 0.6s;
     --rotate-hint-rotate: 1s;
   }
-  body.bg-dark{ --mute: var(--mute-ondark); --ink: var(--ink-ondark); --hover: var(--hover-ondark); }
-  body:not(.bg-dark){ --mute: var(--mute-onlight); --ink: var(--ink-onlight); --hover: var(--hover-onlight); }
+  body.bg-dark{ --invert: var(--mute-onlight); --mute: var(--mute-ondark); --ink: var(--ink-ondark); --hover: var(--hover-ondark); }
+  body:not(.bg-dark){ --invert: var(--mute-ondark); --mute: var(--mute-onlight); --ink: var(--ink-onlight); --hover: var(--hover-onlight); }
   *{ margin:0; padding:0; box-sizing:border-box; }
   html,body{
     width:100%; height:100%;
@@ -123,66 +133,52 @@
   }
 
   /* ---------- TOP LEFT: NAME / EMAIL ---------- */
+  /* TTTTAAAANNNN + 이메일 + INDEX를 하나로 이어붙여 화면 상단 중앙에 놓은 사각 버튼.
+     바깥 #identity-row가 유리 질감 버튼 한 개 역할을 하고, 안쪽 두 칸은 얇은
+     세로선으로 나뉩니다. 각 칸에 마우스를 올리면 그 칸만 살짝 밝아지고 글자색이 바뀝니다. */
   #identity-row{
-    position:absolute; top:28px; left:28px; z-index:20;
-    display:flex; flex-direction:row; align-items:center; gap:8px;
-  }
-  #identity-email{
-    padding:14px 18px;
+    position:absolute; top:var(--edge); left:50%; z-index:20;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    display:flex; flex-direction:row; align-items:stretch;
+    padding:0 6px; /* ★ 버튼 양 끝 여유 공간 (알약 모양 둥근 끝 쪽) */
     background:var(--chip);
     backdrop-filter: blur(30px) saturate(200%);
     -webkit-backdrop-filter: blur(30px) saturate(200%);
-    border-radius: 24px;
-    clip-path: inset(0 round 24px);
+    border-radius:var(--btn-radius);
+    clip-path: inset(0 round var(--btn-radius));
     box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     isolation:isolate;
     overflow:hidden;
-    font-family:'Geist', sans-serif;
-    font-size:10.4px;
-    letter-spacing:0.08em;
-    line-height:1;
-    color:var(--mute);
-    text-transform:uppercase;
-  }
-  #identity-email a{
-    color:inherit;
-    text-decoration:none;
-    transition:color .2s;
-  }
-  #identity-email a:hover{
-    color:var(--hover);
-  }
-  #identity-email a:focus-visible{
-    outline:2px solid var(--paper);
-    outline-offset:2px;
-  }
-  /* 인스타그램 아이콘 버튼 — 이메일 칩과 같은 유리 질감, 원형 */
-  #identity-instagram{
-    display:flex; align-items:center; justify-content:center;
-    padding:14px 18px;
-    background:var(--chip);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    border-radius: 24px;
-    clip-path: inset(0 round 24px);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    isolation:isolate;
-    color:var(--mute);
-    text-decoration:none;
-    text-transform:uppercase;
     font-family:'Geist', sans-serif;
     font-weight:400;
     font-size:10.4px;
     letter-spacing:0.08em;
     line-height:1;
-    transition:color .2s;
+    text-transform:uppercase;
+    color:var(--mute);
   }
-  #identity-instagram:hover{
-    color:var(--hover);
+  #identity-instagram,
+  #identity-email a{
+    display:flex; align-items:center;
+    padding:10px 13px;
+    color:inherit;
+    text-decoration:none;
+    filter:blur(0);
+    transition:filter .25s ease;
   }
-  #identity-instagram:focus-visible{
+  #identity-email{ display:flex; }
+  /* ★ 호버 효과: 마우스를 올린 칸의 글자가 흐려짐 (색은 그대로).
+     blur 숫자를 올리면 더 흐려집니다. */
+  #identity-instagram:hover,
+  #identity-email a:hover,
+  #index-btn:hover{
+    filter:blur(1.5px);
+  }
+  #identity-instagram:focus-visible,
+  #identity-email a:focus-visible{
     outline:2px solid var(--paper);
-    outline-offset:2px;
+    outline-offset:-2px;
   }
 
   /* ---------- MOBILE: LOADING SCREEN ---------- */
@@ -237,10 +233,10 @@
      놓이므로 흰색으로 보이도록 색만 따로 덮어씁니다 (첫 화면 로딩 모션 색은 그대로). */
   .spinner-mark .spinner-triangle polygon,
   .spinner-mark .spinner-triangle line{
-    stroke:#fff;
+    stroke:var(--mute-onlight);
   }
   .spinner-mark .counter-spin{
-    color:#fff;
+    color:var(--mute-onlight);
   }
 
   /* T/A/N 글자: "관람차" 구조.
@@ -345,12 +341,14 @@
     inset:0;
   }
 
-  /* ---------- BOTTOM RIGHT: CAPTION ---------- */
+  /* ---------- BOTTOM CENTER: CAPTION ---------- */
   #index{
-    position:absolute; bottom:20px; right:28px; z-index:30;
+    position:absolute; bottom:var(--edge-bottom); left:50%; z-index:30;
+    transform:translateX(-50%);
+    width:max-content;
     max-width:min(65vw, var(--caption-max-width));
     font-size:10.4px; letter-spacing:0.12em;
-    text-align:right;
+    text-align:center;
     pointer-events:none;
   }
   #caption-text{
@@ -363,49 +361,41 @@
     hyphens:none;
   }
 
-  /* ---------- TOP RIGHT: INDEX TOGGLE ---------- */
+  /* ---------- INDEX TOGGLE (상단 중앙 버튼 안의 세 번째 칸) ---------- */
   #index-btn{
-    position:absolute; top:28px; right:28px; z-index:20;
-    font-family:'Geist', sans-serif;
-    font-weight:400;
-    font-size:10.4px; letter-spacing:0.08em;
-    line-height:1;
-    color:var(--mute);
-    background:var(--chip);
-    padding:9px 14px;
+    display:flex; align-items:center;
+    padding:10px 13px;
+    font:inherit;
+    letter-spacing:inherit;
+    text-transform:inherit;
+    color:inherit;
+    background:none;
     border:none;
     outline:none;
-    border-radius:24px;
-    clip-path: inset(0 round 24px);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     cursor:pointer;
     -webkit-appearance:none;
     appearance:none;
-    backdrop-filter:blur(30px) saturate(200%);
-    -webkit-backdrop-filter:blur(30px) saturate(200%);
-    isolation:isolate;
-    transition:color .2s;
+    filter:blur(0);
+    transition:filter .25s ease;
   }
-  #index-btn:hover{ color:var(--hover); }
   #index-btn:focus-visible{
     outline:2px solid var(--paper);
-    outline-offset:2px;
+    outline-offset:-2px;
   }
-  /* 인덱스 패널이 열려있는 동안에는 INDEX 버튼과 우측 하단 캡션을 숨깁니다
-     (패널 안쪽 우측 상단의 ✕ 버튼으로 닫음) */
-  body.grid-open #index-btn{
-    opacity:0;
-    pointer-events:none;
-  }
+  /* 인덱스 창이 열려있는 동안 우측 하단 캡션은 숨김 */
   body.grid-open #index{
     display:none;
+  }
+  /* 인덱스 창이 열려도 좌측 상단 TTTTAAAANNNN / 이메일 버튼은 창 위에 그대로 보이게 */
+  body.grid-open #identity-row{
+    z-index:26;
   }
 
   /* ---------- INDEX PANEL (오른쪽에 붙는 썸네일 창) ----------
      ★ 창의 가로 폭은 --index-panel-width 하나만 바꾸면 됩니다 (지금은 화면 가로의 4/5).
      ★ 창이 열리고 닫히는 슬라이드 속도는 --index-panel-speed 로 조절합니다. */
   #rotate-wrapper{
-    --index-panel-width: 80%;
+    --index-panel-width: 100%;
     --index-panel-speed: .5s;
   }
   /* 패널 바깥(왼쪽 남는 영역)을 살짝 어둡게 — 클릭하면 패널이 닫힘 */
@@ -425,7 +415,11 @@
   #grid-overlay{
     position:absolute; top:0; right:0; bottom:0; z-index:25;
     width:var(--index-panel-width);
-    background:rgb(200,198,192); /* 인덱스 버튼(--chip)과 같은 톤의 불투명 그레이 */
+    /* ★ 패널: 반투명 블러 화이트. 마지막 숫자(0.6)를 올리면 더 하얗고 불투명,
+       내리면 더 투명해집니다. blur 숫자를 올리면 뒤 이미지가 더 뿌옇게 보입니다. */
+    background:rgba(255,255,255,0.35);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
     box-shadow:-8px 0 30px rgba(0,0,0,0.12);
     transform:translateX(100%);
     visibility:hidden;
@@ -440,21 +434,21 @@
   #grid-scroll{
     position:absolute; inset:0;
     overflow-y:auto;
-    padding:76px 28px 40px;
+    padding:73px var(--edge) 40px; /* ★ 첫 숫자 = 썸네일 위 여백 */
   }
   /* 패널 우측 상단 닫기(✕) 버튼 */
   #grid-close{
-    position:absolute; top:28px; right:28px; z-index:2;
+    position:absolute; top:var(--edge); right:var(--edge); z-index:2;
     font-family:'Geist', sans-serif;
     font-weight:400;
     font-size:10.4px; letter-spacing:0.08em;
     line-height:1;
     color:var(--mute-onlight);
-    background:rgba(255,255,255,0.55);
-    padding:9px 14px;
+    background:rgba(0,0,0,0.06);
+    padding:7px 11px;
     border:none;
     outline:none;
-    border-radius:24px;
+    border-radius:var(--btn-radius);
     box-shadow:0 1px 4px rgba(0,0,0,0.06);
     cursor:pointer;
     -webkit-appearance:none;
@@ -474,15 +468,18 @@
     display:none;
     align-items:center;
     justify-content:center;
-    background:rgb(200,198,192);
+    background:transparent; /* 패널 자체의 반투명 배경이 그대로 비치도록 */
     z-index:1;
   }
   #grid-loading.show{ display:flex; }
   #grid-container{
     display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));
-    gap:10px;
-    max-width:1400px;
+    /* ★ 썸네일 크기는 160px 고정, 남는 좌우 여백은 양쪽에 똑같이 나눠서 중앙 배치 */
+    grid-template-columns:repeat(auto-fill, 160px);
+    justify-content:center;
+    gap:4px; /* ★ 썸네일 사이 간격 */
+    /* ★ 한 줄 최대 4개: 썸네일 4개 + 간격 3개 폭으로 제한 */
+    max-width:calc(160px * 4 + 4px * 3);
     margin:0 auto;
   }
   .grid-thumb{
@@ -491,8 +488,8 @@
     overflow:hidden;
     cursor:pointer;
     background:#141414;
-    border-radius:12px;
-    clip-path:inset(0 round 12px); /* 모서리 안티앨리어싱 이음새(미세한 선) 제거 */
+    border-radius:4px; /* ★ 썸네일 모서리 둥글기 (clip-path 숫자도 같이 바꿔주세요) */
+    clip-path:inset(0 round 4px); /* 모서리 안티앨리어싱 이음새(미세한 선) 제거 */
     filter:drop-shadow(0 1px 6px rgba(0,0,0,0.12)); /* box-shadow 대신: 클리핑된 실제
       모양을 따라 그려지므로 모서리에 이음새가 생기지 않음 */
   }
@@ -501,11 +498,23 @@
     object-fit:cover;
     display:block;
     border-radius:inherit; /* 컨테이너와 동일한 반지름을 줘서 모서리에 미세한 선이 보이던 문제 해결 */
-    filter:brightness(1);
-    transition:filter .25s ease;
   }
-  .grid-thumb:hover img{
-    filter:brightness(0.55);
+  /* ★ 호버 시 블러 (확대 없이 제자리에서 흐려지기만 함).
+     이미지 자체에 블러를 걸면 가장자리가 흐릿하게 번져서, 이미지 위에 덮은 얇은 막
+     (::after)에 블러를 걸어 가장자리는 선명하게 유지합니다.
+     blur 숫자를 올리면 더 흐려지고, brightness는 흰 글씨(작업명)가 읽히도록
+     살짝만 어둡게 한 값입니다 (1이면 어둡게 안 함). */
+  .grid-thumb::after{
+    content:'';
+    position:absolute; inset:0;
+    backdrop-filter:blur(0) brightness(1);
+    -webkit-backdrop-filter:blur(0) brightness(1);
+    transition:backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease;
+    pointer-events:none;
+  }
+  .grid-thumb:hover::after{
+    backdrop-filter:blur(6px) brightness(0.8);
+    -webkit-backdrop-filter:blur(6px) brightness(0.8);
   }
   .grid-thumb .grid-label{
     position:absolute; left:0; right:0; bottom:0;
@@ -515,25 +524,24 @@
     opacity:0;
     transition:opacity .25s ease;
     pointer-events:none;
+    z-index:1; /* 블러 막 위에 글씨가 선명하게 보이도록 */
   }
   .grid-thumb:hover .grid-label{
     opacity:1;
   }
 
   @media (max-width: 640px){
-    #identity-row{ top:16px; left:16px; gap:6px; }
-    #identity-email{ padding:11px 14px; }
-    #identity-email{ font-size:10.4px; }
-    #identity-instagram{ padding:11px 14px; font-size:10.4px; }
+    :root{ --edge: 10px; --edge-bottom: 8px; }
+    #identity-row{ padding:0 4px; }
+    #identity-instagram, #identity-email a, #index-btn{ padding:8px 11px; }
     /* ★ 모바일은 콘텐츠가 90도 회전되어 있어서, 실제로 옆으로 넓게 쓸 수 있는
        공간은 화면 너비(vw)가 아니라 화면 높이(vh) 기준입니다. 그동안 vw 기준
        그대로 쓰여서 실제보다 훨씬 좁게 잡혀 있었던 게 캡션이 이상하게 줄바꿈되던
        원인입니다. */
-    #index{ font-size:10px; bottom:10px; right:16px; max-width:min(85vh, var(--caption-max-width)); }
-    #index-btn{ top:16px; right:16px; padding:7px 11px; font-size:9.5px; }
-    #grid-close{ top:16px; right:16px; padding:7px 11px; font-size:9.5px; }
-    #grid-scroll{ padding:56px 16px 24px; }
-    #grid-container{ grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:8px; }
+    #index{ font-size:10px; bottom:var(--edge-bottom); max-width:min(85vh, var(--caption-max-width)); }
+    #grid-close{ top:var(--edge); right:var(--edge); padding:6px 9px; font-size:9.5px; }
+    #grid-scroll{ padding:48px var(--edge) 24px; }
+    #grid-container{ grid-template-columns:repeat(auto-fill, 120px); gap:3px; max-width:calc(120px * 4 + 3px * 3); }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -584,9 +592,9 @@
   <div id="identity-row">
     <a id="identity-instagram" href="https://www.instagram.com/ttttaaaannnn/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">TTTTAAAANNNN</a>
     <div id="identity-email"><a href="mailto:taiminahn@gmail.com">taiminahn@gmail.com</a></div>
+    <button id="index-btn" aria-pressed="false">INDEX</button>
   </div>
 
-  <button id="index-btn" aria-pressed="false">INDEX</button>
 
   <div id="grid-backdrop" aria-hidden="true"></div>
   <div id="grid-overlay" role="dialog" aria-label="Index">
